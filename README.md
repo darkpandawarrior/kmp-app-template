@@ -102,4 +102,4 @@ UX standards (edge-to-edge, predictive back, dark theme, reduced motion) are in 
 - A retained-ViewModel variant of the nav scaffold.
 - A `navigation-compose` back-stack variant.
 
-Case study for the whole family: [cv-siddharth.vercel.app/project/kmp-family](https://cv-siddharth.vercel.app/project/kmp-family). MIT licence.
+Case study for the whole family: [cv-siddharth.vercel.app/project/kmp-family](https://cv-siddharth.vercel.app/project/kmp-family). Apache-2.0 licence, see `LICENSE`.
