@@ -1,16 +1,16 @@
 [versions]
-agp = "9.6.0-alpha03"
-kotlin = "2.5.0-Beta2"
-compose-multiplatform = "1.13.0-beta02"
+agp = "9.6.0-alpha08"
+kotlin = "2.5.0"
+compose-multiplatform = "1.13.0"
 androidx-activity = "1.14.0-alpha03"
 coroutines = "1.11.0"
-koin = "4.2.2"
+koin = "4.3.0-Beta1"
 android-compileSdk = "37"
 android-minSdk = "26"
 android-targetSdk = "37"
 # Code quality. Same pins as the rest of the family (PaymentsLab-KMP, Candidai, Ghar, Doori).
-detekt = "2.0.0-alpha.6"
-ktlint-plugin = "14.2.0"
+detekt = "2.0.0-alpha.7"
+ktlint-plugin = "15.0.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }

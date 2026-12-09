@@ -3,9 +3,9 @@
 A starter for a Kotlin Multiplatform app with one shared Compose UI and four thin shells (Android, Desktop, iOS, Web). Fork it, run the customizer, and you start from a build that already compiles on every target instead of spending the first afternoon aligning Kotlin, Compose, AGP and Gradle.
 
 <!-- AUTOGEN:versions -->
-![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0--Beta2-7F52FF?logo=kotlin&logoColor=white)
-![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.13.0--beta02-4285F4?logo=jetpackcompose&logoColor=white)
-![Gradle](https://img.shields.io/badge/Gradle-9.9.0--rc--1-02303A?logo=gradle&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)
+![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.13.0-4285F4?logo=jetpackcompose&logoColor=white)
+![Gradle](https://img.shields.io/badge/Gradle-9.9.3-02303A?logo=gradle&logoColor=white)
 <!-- /AUTOGEN:versions -->
 
 It is the app-shaped member of a small family. [kmp-toolkit](https://github.com/darkpandawarrior/kmp-toolkit) holds the reusable libraries, [kmp-build-logic](https://github.com/darkpandawarrior/kmp-build-logic) holds the Gradle convention plugins, and this repo holds the app that wires both together. Both are git submodules under `external/`. Gradle needs an included build's plugin versions to match the root's, which is why all three repos move to the same Kotlin, Compose and AGP versions together.
