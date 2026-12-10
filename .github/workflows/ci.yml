@@ -16,7 +16,74 @@ jobs:
   ci-guards:
     uses: darkpandawarrior/kmp-build-logic/.github/workflows/ci-guards.yml@main
 
+  # Fast leg on Linux: Android, JVM/desktop, wasm, the unit tests and the repo's text gates. Apple
+  # targets cannot compile on a Linux host, so they are skipped here (ignoreDisabledTargets is already
+  # set in gradle.properties) and the `ios` job below is what proves they compile.
   build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "25"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          cache-cleanup: on-success
+
+      - name: AI wiring check (docs/ai-wiring.md)
+        run: |
+          scripts/test-check-ai-wiring.sh
+          scripts/check-ai-wiring.sh
+
+      # The README's version badges are generated from gradle/libs.versions.toml and the Gradle
+      # wrapper, not typed. A generator with no gate is worse than hand-written prose, because the
+      # marker comment tells every future reader the block is trustworthy — so verify, here, before
+      # the expensive step. !cancelled() so a red wiring check does not hide a stale badge.
+      - name: README version badges are current
+        if: ${{ !cancelled() }}
+        run: |
+          ./scripts/gen-readme.sh
+          git diff --exit-code -- README.md \
+            || { echo "::error::README badges are stale. Run ./scripts/gen-readme.sh and commit."; exit 1; }
+
+      - name: Gradle
+        if: ${{ !cancelled() }}
+        run: ./gradlew assemble check -Pkotlin.native.ignoreDisabledTargets=true --stacktrace
+
+  # Decides whether the macOS leg is worth a runner. Lives on ubuntu so the decision itself never
+  # queues for a Mac. On push to main the answer is ignored: `ios` always runs there.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            ios:
+              - 'cmp-shared/**'
+              - 'cmp-ios/**'
+              - 'external/**'
+              - '.gitmodules'
+              - 'gradle/**'
+              - 'gradle.properties'
+              - '**/*.gradle.kts'
+              - '.github/workflows/**'
+
+  # Apple leg: the compile verification the Linux job structurally cannot do. A job skipped by `if`
+  # reports Skipped (counts as success), unlike a workflow-level `paths:` filter, which would leave
+  # the check pending forever on a PR that does not touch iOS.
+  ios:
+    needs: changes
+    if: ${{ github.event_name == 'push' || needs.changes.outputs.ios == 'true' }}
     # macOS: the iOS/watchOS targets in cmp-shared need Xcode toolchains a Linux runner doesn't have.
     runs-on: macos-latest
     steps:
@@ -45,20 +112,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-konan-v1-
 
-      - name: AI wiring check (docs/ai-wiring.md)
+      # Compile and link only: both ComposeApp frameworks (device + simulator), then the Apple
+      # targets that :cmp-shared declares but no framework pulls in (iosX64, watchOS).
+      - name: Link iOS frameworks, compile the other Apple targets
         run: |
-          scripts/test-check-ai-wiring.sh
-          scripts/check-ai-wiring.sh
-
-      # The README's version badges are generated from gradle/libs.versions.toml and the Gradle
-      # wrapper, not typed. A generator with no gate is worse than hand-written prose, because the
-      # marker comment tells every future reader the block is trustworthy — so verify, here, before
-      # the expensive step.
-      - name: README version badges are current
-        run: |
-          ./scripts/gen-readme.sh
-          git diff --exit-code -- README.md \
-            || { echo "::error::README badges are stale. Run ./scripts/gen-readme.sh and commit."; exit 1; }
-
-      - name: Gradle
-        run: ./gradlew assemble check
+          ./gradlew \
+            :cmp-ios:linkDebugFrameworkIosArm64 \
+            :cmp-ios:linkDebugFrameworkIosSimulatorArm64 \
+            :cmp-shared:compileKotlinIosX64 \
+            :cmp-shared:compileKotlinWatchosArm64 \
+            :cmp-shared:compileKotlinWatchosSimulatorArm64 \
+            --stacktrace
