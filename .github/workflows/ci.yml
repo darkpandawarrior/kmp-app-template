@@ -64,6 +64,9 @@ jobs:
     outputs:
       ios: ${{ steps.filter.outputs.ios }}
     steps:
+      # paths-filter reads the PR file list from the API, but on push it diffs local git history, so it
+      # needs a checkout there ("fatal: not a git repository" otherwise, and ios would be skipped on main).
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
         id: filter
         with:
@@ -83,7 +86,9 @@ jobs:
   # the check pending forever on a PR that does not touch iOS.
   ios:
     needs: changes
-    if: ${{ github.event_name == 'push' || needs.changes.outputs.ios == 'true' }}
+    # !cancelled() drops the implicit success() on `needs`, so a failed `changes` job cannot skip the safety
+    # net: on push it always runs, and on a PR it runs unless the filter said no.
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.result != 'success' || needs.changes.outputs.ios == 'true') }}
     # macOS: the iOS/watchOS targets in cmp-shared need Xcode toolchains a Linux runner doesn't have.
     runs-on: macos-latest
     steps:
