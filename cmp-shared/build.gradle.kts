@@ -31,7 +31,7 @@ kotlin {
                     libs.versions.android.compileSdk
                         .get()
                         .toInt(),
-                ) { minorApiLevel = 1 }
+                ) { minorApiLevel = 2 }
         }
         minSdk =
             libs.versions.android.minSdk
