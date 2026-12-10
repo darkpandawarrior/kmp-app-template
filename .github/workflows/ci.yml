@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     # macOS: the iOS/watchOS targets in cmp-shared need Xcode toolchains a Linux runner doesn't have.
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
         with:
