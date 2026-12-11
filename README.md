@@ -103,3 +103,5 @@ UX standards (edge-to-edge, predictive back, dark theme, reduced motion) are in 
 - A `navigation-compose` back-stack variant.
 
 Case study for the whole family: [siddharth-pandalai.vercel.app/project/kmp-family](https://siddharth-pandalai.vercel.app/project/kmp-family). Apache-2.0 licence, see `LICENSE`.
+
+<!-- required-checks proof 2026-12-11: docs-only change -->
