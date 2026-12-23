@@ -30,6 +30,16 @@ What you see on desktop: a splash, then a sign-in screen, then Home. Continue on
 
 There is no hosted demo and no store listing.
 
+### Let a coding agent check the UI
+
+No iOS simulator or Android emulator is needed to look at the shared UI. [.mcp.json](.mcp.json) starts the Compose Hot Reload MCP server, which needs a JetBrains Runtime (IntelliJ IDEA and Android Studio both ship one).
+
+- **Screenshot, no window:** `run_headless` with class `com.siddharth.apptemplate.shared.AppKt`, function `App`, width 393 and height 852, then `take_screenshot` with the returned session id.
+- **Click and type:** start `./gradlew :cmp-desktop:hotRunJvmAsync`, then use `get_semantic_tree`, `click` and `type_text`.
+- **After editing code:** restart the MCP server and take a new screenshot. Do not rely on `reload` with Hot Reload 1.3.0: here it answered `reloaded: true` while `status` still counted 0 successful reloads and the old text stayed on screen.
+
+This checks shared Compose UI, not iOS itself: fonts, the keyboard, permissions and swipe-back still need a simulator or a phone before a release.
+
 ## Layout
 
 | Module | Role |

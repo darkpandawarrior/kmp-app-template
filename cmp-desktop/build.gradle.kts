@@ -13,6 +13,8 @@ kotlin {
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(project(":cmp-shared"))
+            // Provides Dispatchers.Main on the JVM; without it the first Main-dispatched coroutine crashes.
+            implementation(libs.kotlinx.coroutines.swing)
         }
     }
 }
