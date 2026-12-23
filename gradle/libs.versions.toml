@@ -15,6 +15,7 @@ ktlint-plugin = "15.0.0"
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 # Same version kmp-toolkit's own catalog pins (external/kmp-toolkit/gradle/libs.versions.toml) —
 # the AI seam's `aiModule()` DI wiring, not published by :ai/:llm-chat as an `api` dependency.
